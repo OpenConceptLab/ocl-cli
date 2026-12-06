@@ -1106,16 +1106,22 @@ class OCLAPIClient:
         owner_type: str = "orgs",
         repo_type: str = "source",
         description: Optional[str] = None,
-        released: bool = True,
+        released: Optional[bool] = None,
         match_algorithms: Optional[list[str]] = None,
     ) -> dict:
         """Create a new repository version (snapshot).
 
         Without match_algorithms, the server decides: a new source version is vectorized
         (``llm``) when the source's HEAD is.
+
+        Without released, a source version is released and a collection version isn't. OCL
+        releases a collection version that builds an expansion only once that's built: release
+        it then with update_repo_version(..., released=True).
         """
         self._require_auth()
         endpoint = _build_repo_endpoint(owner_type, owner, repo_type, repo, suffix="versions/")
+        if released is None:
+            released = repo_type != "collection"
         body: dict[str, Any] = {"id": version_id, "released": released}
         if description:
             body["description"] = description

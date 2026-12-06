@@ -62,6 +62,13 @@ class RepoVersionCommandTest(unittest.TestCase):
         self.assertEqual(args, ("Regenstrief", "LOINC", "2.82"))
         self.assertEqual(kwargs["match_algorithms"], ["es", "llm"])
 
+    def test_version_create_leaves_released_to_the_client_unless_given(self):
+        for flags, released in [([], None), (["--released"], True), (["--no-released"], False)]:
+            with self.subTest(flags=flags):
+                client, _ = self.invoke("version-create", "OCL", "VS", "v1", "--type", "collection", *flags)
+
+                self.assertEqual(client.calls[0][2]["released"], released)
+
     def test_version_create_without_match_algorithms_lets_the_server_decide(self):
         client, result = self.invoke("version-create", "CIEL", "CIEL", "v2026-10-01")
 
@@ -121,3 +128,9 @@ class CreateRepoVersionClientTest(unittest.TestCase):
 
     def test_body_leaves_match_algorithms_out_by_default(self):
         self.assertEqual(self.create(), {"id": "v1", "released": True})
+
+    def test_a_collection_version_is_not_released_by_default(self):
+        # OCL releases a collection version that builds an expansion only once that's built
+        self.assertEqual(self.create(repo_type="collection"), {"id": "v1", "released": False})
+        self.assertEqual(self.create(repo_type="collection", released=True), {"id": "v1", "released": True})
+        self.assertEqual(self.create(repo_type="source", released=False), {"id": "v1", "released": False})
