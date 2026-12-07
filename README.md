@@ -71,6 +71,8 @@ HTTP errors raise `openconceptlab.APIError`, with `status_code`, `detail` and th
 
 Each ID, version or key you pass is encoded as one segment of the request path. An empty value, `.`, `..` or a value containing `/` raises `APIError` (`status_code` 0) before anything is sent. So does a request to a URL outside the client's `base_url`, such as one taken from a response.
 
+Since 0.3.0, `create_repo_version` leaves a collection version unreleased unless you pass `released=True`; a source version is still released by default. OCL releases a collection version that builds an expansion only once that expansion is built, so release it then with `update_repo_version(owner, repo, version_id, repo_type="collection", released=True)`.
+
 ## Quick Start
 
 ### 1. Authenticate
