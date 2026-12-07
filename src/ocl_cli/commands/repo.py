@@ -199,7 +199,11 @@ def _split_match_algorithms(value, repo_type):
 @click.option("--type", "repo_type", type=click.Choice(["source", "collection"]), default="source")
 @click.option("--owner-type", type=click.Choice(["users", "orgs"]), default="orgs")
 @click.option("--description", help="Version description")
-@click.option("--released/--no-released", default=True, help="Mark as released (default: true)")
+@click.option(
+    "--released/--no-released", default=None,
+    help="Mark as released. Default: a source version is, a collection version isn't; release a "
+         "collection version with version-update --released once its expansion is built.",
+)
 @click.option(
     "--match-algorithms", default=None,
     help="Sources only. Comma-separated match algorithms (e.g. es,llm). Omit to let the server "

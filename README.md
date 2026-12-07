@@ -189,6 +189,11 @@ ocl repo version-update OWNER REPO VERSION_ID [--released/--no-released] [--matc
 # when its HEAD is. Opt in or out when you create it:
 ocl repo version-create Regenstrief LOINC 2.82 --match-algorithms es,llm   # opt in: vectorized
 ocl repo version-create Regenstrief LOINC 2.82 --match-algorithms es       # opt out: not vectorized
+
+# A new source version is released unless you say --no-released. A collection version isn't:
+# OCL releases one that builds an expansion only once that's built, so release it afterwards.
+ocl repo version-create MyOrg MyValueSet v1 --type collection
+ocl repo version-update MyOrg MyValueSet v1 --type collection --released   # once its expansion is built
 ```
 
 `--match-algorithms` applies to sources only. Set it when you create a version rather than with `version-update` afterwards. Changing an existing version's match algorithms makes the server reindex its concepts: adding `llm` embeds them, which can take hours for a large repository, and removing it can drop their vectors. `version-update --match-algorithms` prints a warning to that effect.

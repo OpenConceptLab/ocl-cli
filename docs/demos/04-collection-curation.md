@@ -28,6 +28,7 @@ ocl ref list <OWNER> demo-collection                   # verify removal
 ocl repo version-create <OWNER> demo-collection v1.0 --type collection --description "First cut"
 ocl expansion list <OWNER> demo-collection v1.0        # list expansions
 ocl expansion get <OWNER> demo-collection --collection-version v1.0  # get default expansion details
+ocl repo version-update <OWNER> demo-collection v1.0 --type collection --released  # once its expansion is built
 ```
 
-**Validates:** collection create, ref add/remove/list with cascade, version-create, expansion list/get.
+**Validates:** collection create, ref add/remove/list with cascade, version-create, expansion list/get, releasing a collection version once its expansion is built.
