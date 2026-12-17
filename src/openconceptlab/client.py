@@ -1001,10 +1001,11 @@ class OCLAPIClient:
         HTTP 202 after OCL's 40-second wait, or 409 when it's already queued.
         """
         endpoint = f"/{_repo_type_stem(repo_type)}/$changelog/"
+        params = {"verbosity": verbosity, **({"summary": summary} if summary else {})}
         response = self.request(
             "POST",
             endpoint,
-            params={"verbosity": verbosity, **({"summary": summary} if summary else {})},
+            params=params,
             json={"version1": version1_url, "version2": version2_url},
             timeout=60.0,
         )
