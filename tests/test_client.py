@@ -193,6 +193,17 @@ def test_changelog_returns_the_result(httpx_mock):
     assert out == {"meta": {}, "concepts": {"new": {}}}
 
 
+def test_changelog_asks_for_a_summary_only_when_given_one(httpx_mock):
+    for _ in range(2):
+        httpx_mock.add_response(method="POST", url=CHANGELOG_URL, json={"meta": {"summary": {"limit": 25}}})
+    client = OCLAPIClient(base_url=BASE, token="t")
+    client.changelog("source", V1, V2)
+    client.changelog("source", V1, V2, summary=25)
+    plain, summarized = httpx_mock.get_requests()
+    assert "summary" not in plain.url.params
+    assert summarized.url.params["summary"] == "25"
+
+
 def test_changelog_still_computing(httpx_mock):
     httpx_mock.add_response(method="POST", url=CHANGELOG_URL, status_code=202, json={"id": "task-1", "state": "PENDING"})
     out = OCLAPIClient(base_url=BASE, token="t").changelog("source", V1, V2)
