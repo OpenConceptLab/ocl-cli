@@ -989,17 +989,23 @@ class OCLAPIClient:
         version1_url: str,
         version2_url: str,
         verbosity: int = 4,
+        summary: int | None = None,
     ) -> dict:
         """What changed between two versions of a source or collection ($changelog).
+
+        With ``summary=N``, OCL cuts each section to its first N rows and says how many it had in
+        ``meta.summary``, so a large release's changelog stays small. A concept row whose own mapping
+        changes were cut lists how many it had in ``mapping_counts``.
 
         Returns ``{"status": "pending", ...}`` while OCL is still computing it:
         HTTP 202 after OCL's 40-second wait, or 409 when it's already queued.
         """
         endpoint = f"/{_repo_type_stem(repo_type)}/$changelog/"
+        params = {"verbosity": verbosity, **({"summary": summary} if summary else {})}
         response = self.request(
             "POST",
             endpoint,
-            params={"verbosity": verbosity},
+            params=params,
             json={"version1": version1_url, "version2": version2_url},
             timeout=60.0,
         )
